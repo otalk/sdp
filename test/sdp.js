@@ -192,7 +192,7 @@ describe('fmtp', () => {
   describe('parsing non-key value parameters', () => {
     it('parses as one parameter with empty string key', () => {
       expect(SDPUtils.parseFmtp('a=fmtp:111 96/96'))
-        .to.deep.equal({'96/96': undefined});
+        .to.deep.equal({'': '96/96'});
     });
   });
   it('keeps "=" in parameter values', () => {
@@ -233,8 +233,14 @@ describe('fmtp', () => {
 
     it('serializes non-key-value telephone-event', () => {
       const out = SDPUtils.writeFmtp({payloadType: 100,
-        parameters: {'0-15': undefined}});
+        parameters: {'': '0-15'}});
       expect(out).to.equal('a=fmtp:100 0-15\r\n');
+    });
+
+    it('round-trips non-key-value parameters', () => {
+      const out = SDPUtils.writeFmtp({payloadType: 111,
+        parameters: SDPUtils.parseFmtp('a=fmtp:111 96/96')});
+      expect(out).to.equal('a=fmtp:111 96/96\r\n');
     });
 
     it('serializes number 0 correctly', () => {
