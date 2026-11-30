@@ -42,9 +42,10 @@ export interface SDPCodecAdditionalParameters {
 
 export interface SDPHeaderExtension {
     id: number;
+    preferredId?: number;
     direction?: SDPDirection;
     uri: string;
-    attributes: string | undefined;
+    attributes?: string;
 }
 
 export interface SDPFeedbackParameter {
@@ -58,13 +59,13 @@ export interface SDPFingerprint {
 }
 
 export interface SDPDtlsParameters {
-    role: string;
+    role: 'auto';
     fingerprints: SDPFingerprint[];
 }
 
 export interface SDPMediaSource {
     ssrc: number;
-    attribute?: string;
+    attribute: string;
     value?: string;
 }
 
@@ -92,9 +93,9 @@ export interface SDPGroup {
 
 export interface SDPMLine {
     kind: string;
-    port?: number;
+    port: number;
     protocol: string;
-    fmt?: string;
+    fmt: string;
 }
 
 export interface SDPOLine {
@@ -117,6 +118,7 @@ export interface SDPRtcpParameters {
 export interface SDPEncodingParameters {
     ssrc: number;
     codecPayloadType?: number;
+    maxBitrate?: number;
     rtx?: {
         ssrc: number;
     };
@@ -128,9 +130,25 @@ export interface SDPEncodingParameters {
 
 export interface SDPRtpCapabilities {
     codecs: SDPCodec[];
-    headerExtensions: SDPHeaderExtension[];
-    fecMechanisms: string[];
+    headerExtensions?: SDPHeaderExtension[];
+    fecMechanisms?: string[];
     rtcp?: SDPRtcpParameters[];
+    profile?: string;
+}
+
+export interface SDPCryptoKeyParameters {
+    keyMethod: 'inline';
+    keySalt: string;
+    lifeTime?: string;
+    mkiValue?: string;
+    mkiLength?: string;
+}
+
+export interface SDPCryptoParameters {
+    tag: number;
+    cryptoSuite: string;
+    keyParams: string | SDPCryptoKeyParameters;
+    sessionParams?: string[];
 }
 
 export interface SDPSctpDescription {
@@ -139,7 +157,7 @@ export interface SDPSctpDescription {
     maxMessageSize?: number;
 }
 
-export const localCname: string;
+export const localCName: string;
 
 export function generateIdentifier(): string;
 
@@ -166,12 +184,12 @@ export function parseFmtp(line: SDPLine): SDPCodecAdditionalParameters;
 export function writeFmtp(codec: SDPCodec): SDPLine;
 
 export function parseRtcpFb(line: SDPLine): SDPFeedbackParameter;
-export function writeRtcpFb(codec: SDPCodec): SDPLine[];
+export function writeRtcpFb(codec: SDPCodec): SDPLine;
 
 export function parseSsrcMedia(line: SDPLine): SDPMediaSource;
 export function parseSsrcGroup(line: SDPLine): SDPMediaSourceGroup;
 
-export function getMid(mediaSection: SDPSection): string;
+export function getMid(mediaSection: SDPSection): string | undefined;
 
 export function parseFingerprint(line: SDPLine): SDPFingerprint;
 
@@ -181,10 +199,21 @@ export function getDtlsParameters(
 ): SDPDtlsParameters;
 export function writeDtlsParameters(params: SDPDtlsParameters, setupType: string): SDPLine;
 
+export function parseCryptoLine(line: SDPLine): SDPCryptoParameters;
+export function writeCryptoLine(parameters: SDPCryptoParameters): SDPLine;
+export function parseCryptoKeyParams(
+    keyParams: string
+): SDPCryptoKeyParameters | null;
+export function writeCryptoKeyParams(keyParams: SDPCryptoKeyParameters): string;
+export function getCryptoParameters(
+    mediaSection: SDPSection,
+    session: SDPSection
+): SDPCryptoParameters[];
+
 export function getIceParameters(
     mediaSection: SDPSection,
     session: SDPSection
-): SDPIceParameters;
+): SDPIceParameters | null;
 export function writeIceParameters(params: SDPIceParameters): SDPLine;
 
 export function parseRtpParameters(mediaSection: SDPSection): SDPRtpCapabilities;
@@ -195,9 +224,11 @@ export function parseRtpEncodingParameters(mediaSection: SDPSection): SDPEncodin
 export function parseRtcpParameters(mediaSection: SDPSection): SDPRtcpParameters;
 export function writeRtcpParameters(params: SDPRtcpParameters): SDPLine;
 
-export function parseMsid(mediaSection: SDPSection): SDPMediaStreamId;
+export function parseMsid(mediaSection: SDPSection): SDPMediaStreamId | undefined;
 
-export function parseSctpDescription(mediaSection: SDPSection): SDPSctpDescription;
+export function parseSctpDescription(
+    mediaSection: SDPSection
+): SDPSctpDescription | undefined;
 export function writeSctpDescription(
     mediaSection: SDPMLine,
     desc: SDPSctpDescription
@@ -210,7 +241,10 @@ export function writeSessionBoilerplate(
     sessUser?: string
 ): SDPBlob;
 
-export function getDirection(mediaSection: SDPSection, sessionpart: SDPSection): SDPDirection;
+export function getDirection(
+    mediaSection: SDPSection,
+    sessionpart?: SDPSection
+): SDPDirection;
 export function getKind(mediaSection: SDPSection): string;
 export function isRejected(mediaSection: SDPSection): boolean;
 

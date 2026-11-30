@@ -2,18 +2,26 @@
   "name": "sdp",
   "version": "3.2.3",
   "description": "SDP parsing and serialization utilities",
-  "main": "dist/sdp.js",
-  "module": "sdp.js",
-  "typings": "sdp.d.ts",
+  "type": "module",
+  "main": "sdp.js",
+  "types": "sdp.d.ts",
+  "exports": {
+    ".": {
+      "types": "./sdp.d.ts",
+      "default": "./sdp.js"
+    }
+  },
+  "files": [
+    "sdp.js",
+    "sdp.d.ts"
+  ],
   "repository": {
     "type": "git",
     "url": "git+https://github.com/fippo/sdp.git"
   },
   "scripts": {
-    "build": "babel sdp.js --out-dir dist",
     "coverage": "c8 report --reporter=text-lcov > coverage.lcov",
-    "prepare": "npm run build",
-    "test": "eslint sdp.js test/sdp.js && c8 --reporter html mocha test/sdp.js"
+    "test": "eslint && c8 --reporter html mocha test/sdp.js"
   },
   "keywords": [
     "sdp",
@@ -22,14 +30,10 @@
   "author": "Philipp Hancke",
   "license": "MIT",
   "devDependencies": {
-    "babel-cli": "^6.26.0",
-    "babel-core": "^6.26.3",
-    "c8": "^7.12.0",
-    "chai": "^4.3.7",
-    "codecov": "^3.6.5",
-    "eslint": "^8.31.0",
-    "mocha": "^11.7.5",
-    "sinon": "^15.0.1",
-    "sinon-chai": "^3.7.0"
+    "@eslint/js": "^10.0.1",
+    "c8": "^12.0.0",
+    "chai": "^6.3.0",
+    "eslint": "^10.15.0",
+    "mocha": "^12.0.3"
   }
 }
