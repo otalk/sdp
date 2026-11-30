@@ -198,13 +198,17 @@ SDPUtils.writeExtmap = function(headerExtension) {
 // a=fmtp:96 vbr=on;cng=on
 // Also deals with vbr=on; cng=on
 // Non-key-value such as telephone-events `0-15` get parsed as
-// {`0-15`:undefined}
+// {'': '0-15'}, like libwebrtc does.
 SDPUtils.parseFmtp = function(line) {
   const parsed = {};
   const parts = line.substring(line.indexOf(' ') + 1).split(';');
   for (let j = 0; j < parts.length; j++) {
     const [key, ...rest] = parts[j].trim().split('=');
-    parsed[key.trim()] = rest.length ? rest.join('=') : undefined;
+    if (rest.length) {
+      parsed[key.trim()] = rest.join('=');
+    } else {
+      parsed[''] = key.trim();
+    }
   }
   return parsed;
 };
@@ -219,7 +223,9 @@ SDPUtils.writeFmtp = function(codec) {
   if (codec.parameters && Object.keys(codec.parameters).length) {
     const params = [];
     Object.keys(codec.parameters).forEach(param => {
-      if (codec.parameters[param] !== undefined) {
+      if (param === '') {
+        params.push(codec.parameters[param]);
+      } else if (codec.parameters[param] !== undefined) {
         params.push(param + '=' + codec.parameters[param]);
       } else {
         params.push(param);
