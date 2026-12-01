@@ -1,11 +1,5 @@
-'use strict';
-
-const SDPUtils = require('../sdp.js');
-
-const chai = require('chai');
-const expect = chai.expect;
-require('sinon');
-chai.use(require('sinon-chai'));
+import * as SDPUtils from '../sdp.js';
+import {expect} from 'chai';
 
 const videoSDP =
   'v=0\r\no=- 1376706046264470145 3 IN IP4 127.0.0.1\r\ns=-\r\n' +
