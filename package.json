@@ -1,6 +1,6 @@
 {
   "name": "sdp",
-  "version": "3.2.3",
+  "version": "4.0.0",
   "description": "SDP parsing and serialization utilities",
   "type": "module",
   "main": "sdp.js",
